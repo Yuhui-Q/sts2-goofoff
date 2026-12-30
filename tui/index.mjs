@@ -846,10 +846,11 @@ async function refreshRightPeek(rightW) {
     if (piles?.type === "peek") {
       lines.push(`${A.brightCyan}▸ ${L("抽牌堆顺序", "Draw Pile")} (${piles.draw_count}) · ${L("弃", "Dis")} ${piles.discard_count} · ${L("消", "Exh")} ${piles.exhaust_count}${A.rst}`);
       const names = (piles.draw || []).slice(0, 8).map((c, i) => `${i === 0 ? A.brightYellow + "▸" + A.rst : ""}${rarityColor(c.rarity, c.type)}${c.name}${A.rst}`);
-      if (names.length) lines.push("  " + names.join(" · "));
+      if (names.length) lines.push(...wrapAnsiItems("  ", names, " · ", rightW - 1, 3));
       if (piles.next_shuffle?.length) {
         lines.push(`${A.dim}▸ ${L("洗牌后前 6 张:", "Next Shuffle:")}${A.rst}`);
-        lines.push("  " + piles.next_shuffle.slice(0, 6).map((c) => `${A.dim}${c.name}${A.rst}`).join(" · "));
+        const shufNames = piles.next_shuffle.slice(0, 6).map((c) => `${A.dim}${c.name}${A.rst}`);
+        lines.push(...wrapAnsiItems("  ", shufNames, " · ", rightW - 1, 2));
       }
     }
     T.peekLines = lines;
@@ -1520,9 +1521,10 @@ function renderScreen() {
     body.push(...left.map((l) => truncateAnsi(l, leftW)), `${A.dim}${"─".repeat(leftW)}${A.rst}`, ...right.slice(0, 10).map((l) => truncateAnsi(l, rightW)));
   }
 
-  const footer = `${A.dim}${"─".repeat(Math.min(cols - 1, 118))}${A.rst}\n${footerLines.join("\n")}`;
+  const fullRule = `${A.dim}${"─".repeat(Math.max(20, cols - 1))}${A.rst}`;
+  const footer = `${fullRule}\n${footerLines.join("\n")}`;
 
-  return `${A.cls}${truncateAnsi(hdr, cols - 1)}\n${A.dim}${"─".repeat(Math.min(cols - 1, 118))}${A.rst}\n${body.join("\n")}\n${footer}\n`;
+  return `${A.cls}${truncateAnsi(hdr, cols - 1)}\n${fullRule}\n${body.join("\n")}\n${footer}\n`;
 }
 
 async function draw() {
